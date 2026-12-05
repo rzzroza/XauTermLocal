@@ -19,6 +19,7 @@ overrides:
   baseline-browser-mapping: 2.11.42
   postcss-selector-parser: 6.1.5
   esbuild: 0.25.0
+  lightningcss: 1.30.2
 onlyBuiltDependencies:
   - "@tailwindcss/oxide"
   - esbuild
