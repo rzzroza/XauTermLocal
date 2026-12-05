@@ -1,0 +1,33 @@
+name: Application checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm build
+      - name: Assert generated bundle has no manual order API
+        run: |
+          if grep -Eq 'confirmLive|placeOrder|closePosition' 'api/[...path].js'; then
+            echo 'Generated Vercel bundle still contains a manual order endpoint' >&2
+            exit 1
+          fi
+      - run: pnpm exec tsx scripts/check-engine.ts
+      - run: git diff --check
